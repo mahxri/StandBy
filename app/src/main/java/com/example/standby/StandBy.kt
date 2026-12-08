@@ -146,8 +146,8 @@ fun StandByApp(applyDisplay: (Boolean) -> Unit) {
     val side = with(density) { maxOf(cut.getLeft(density, ld), cut.getRight(density, ld)).toDp() }
 
     // AMOLED burn-in protection: nudge the whole layout a few dp every minute.
-    val shiftX by animateDpAsState(((now.minute % 5) - 2) * 3.dp, tween(3000), label = "sx")
-    val shiftY by animateDpAsState((((now.minute / 5) % 5) - 2) * 3.dp, tween(3000), label = "sy")
+    val shiftX by animateDpAsState(3.dp * ((now.minute % 5) - 2), tween(3000), label = "sx")
+    val shiftY by animateDpAsState(3.dp * (((now.minute / 5) % 5) - 2), tween(3000), label = "sy")
 
     Box(
         Modifier.fillMaxSize().background(Color.Black)
