@@ -5,10 +5,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.9 }
-      - run: gradle :app:assembleDebug
+      - name: Build
+        id: build
+        shell: bash
+        continue-on-error: true
+        run: gradle :app:assembleDebug --console=plain 2>&1 | tee build.log
+      - name: Show errors
+        if: steps.build.outcome == 'failure'
+        shell: bash
+        run: |
+          {
+            echo '### Build errors'
+            echo '```'
+            grep -E -A4 '^e: |What went wrong|error:' build.log | head -60
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - uses: actions/upload-artifact@v4
-        with: { name: StandBy-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+        if: steps.build.outcome == 'success'
+        with:
+          name: StandBy-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
